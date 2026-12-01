@@ -8,33 +8,45 @@ type HoldFilter = HoldType | 'all'
 
 const filters: readonly HoldFilter[] = ['all', ...holdTypes]
 
+function controlClass(active: boolean) {
+  return `border px-3 py-1.5 font-mono text-[10px] tracking-[0.2em] uppercase transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${
+    active
+      ? 'border-white bg-white text-neutral-950'
+      : 'border-line/60 text-neutral-400 hover:text-white'
+  }`
+}
+
 export function HoldsPage() {
   const [filter, setFilter] = useState<HoldFilter>('all')
+  const [animated, setAnimated] = useState(true)
   const visibleHolds = filter === 'all' ? holds : holds.filter((hold) => hold.type === filter)
 
   return (
     <PageShell>
       <section className="flex flex-1 flex-col bg-canvas">
-        <div
-          role="group"
-          aria-label="Filter holds by type"
-          className="mb-6 flex flex-wrap gap-2"
-        >
-          {filters.map((type) => (
-            <button
-              key={type}
-              type="button"
-              onClick={() => setFilter(type)}
-              aria-pressed={filter === type}
-              className={`border px-3 py-1.5 font-mono text-[10px] tracking-[0.2em] uppercase transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${
-                filter === type
-                  ? 'border-white bg-white text-neutral-950'
-                  : 'border-line/60 text-neutral-400 hover:text-white'
-              }`}
-            >
-              {type}
-            </button>
-          ))}
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+          <div role="group" aria-label="Filter holds by type" className="flex flex-wrap gap-2">
+            {filters.map((type) => (
+              <button
+                key={type}
+                type="button"
+                onClick={() => setFilter(type)}
+                aria-pressed={filter === type}
+                className={controlClass(filter === type)}
+              >
+                {type}
+              </button>
+            ))}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setAnimated((current) => !current)}
+            aria-pressed={animated}
+            className={controlClass(animated)}
+          >
+            animations {animated ? 'on' : 'off'}
+          </button>
         </div>
 
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
@@ -44,9 +56,13 @@ export function HoldsPage() {
               href={appHref(`/holds/${hold.code}`)}
               className="group flex flex-col gap-4 transition-opacity hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
             >
-              <HoldViewer model={hold.model} className="aspect-square w-full" />
+              <HoldViewer
+                model={hold.model}
+                className="aspect-square w-full"
+                autoRotate={animated}
+              />
               <div className="flex items-baseline justify-between gap-4">
-                <span className="text-lg font-bold">{hold.code}</span>
+                <span className="text-lg font-bold uppercase">{hold.code}</span>
                 <span className="font-mono text-sm text-neutral-400">
                   {formatPrice(hold.price)}
                 </span>
