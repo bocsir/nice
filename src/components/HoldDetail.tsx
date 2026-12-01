@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { addCartItem } from '../data/cart'
 import { formatPrice, type CatalogHold } from '../data/holds'
+import { appHref } from '../lib/paths'
 import { Header } from './Header'
 import { HoldViewer } from './HoldViewer'
 import { PageShell } from './PageShell'
@@ -31,7 +32,7 @@ export function HoldDetail({ hold }: HoldDetailProps) {
       <section className="flex flex-1 flex-col border border-line bg-canvas">
         <div className="flex items-stretch justify-between gap-4 pr-5 sm:pr-10">
           <a
-            href="/"
+            href={appHref('/')}
             aria-label="Back to all holds"
             className="-mt-px -ml-px grid size-[65px] shrink-0 place-items-center rounded-br-[20px] border-r border-b border-line bg-canvas transition-colors hover:bg-white/5 sm:size-[81px]"
           >

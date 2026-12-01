@@ -4,6 +4,7 @@ import { findHold, formatPrice, type CatalogHold } from '../data/holds'
 import { Header } from '../components/Header'
 import { PageShell } from '../components/PageShell'
 import { ArrowLeftIcon, MinusIcon, PlusIcon } from '../components/icons'
+import { appHref } from '../lib/paths'
 
 type CartLine = {
   hold: CatalogHold
@@ -32,7 +33,7 @@ export function CheckoutPage() {
       <section className="flex flex-1 flex-col border border-line bg-canvas">
         <div className="flex items-stretch justify-between gap-4 pr-5 sm:pr-10">
           <a
-            href="/"
+            href={appHref('/')}
             aria-label="Back to all holds"
             className="-mt-px -ml-px grid size-[65px] shrink-0 place-items-center rounded-br-[20px] border-r border-b border-line bg-canvas transition-colors hover:bg-white/5 sm:size-[81px]"
           >
@@ -47,7 +48,7 @@ export function CheckoutPage() {
           <div className={`${curvedContent} items-center justify-center text-center`}>
             <p className="text-xl">Your cart is empty.</p>
             <a
-              href="/"
+              href={appHref('/')}
               className="mt-5 inline-flex h-11 items-center justify-center bg-white px-5 text-sm font-semibold uppercase tracking-wide text-neutral-950 transition-colors hover:bg-neutral-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
             >
               browse holds
@@ -64,7 +65,7 @@ export function CheckoutPage() {
                   >
                     <div className="flex flex-col gap-1">
                       <a
-                        href={`/holds/${hold.code}`}
+                        href={appHref(`/holds/${hold.code}`)}
                         className="text-lg font-bold transition-colors hover:text-neutral-300"
                       >
                         {hold.name}

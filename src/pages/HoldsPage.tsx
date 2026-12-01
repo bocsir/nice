@@ -2,6 +2,7 @@ import { formatPrice, holds } from '../data/holds'
 import { Header } from '../components/Header'
 import { HoldViewer } from '../components/HoldViewer'
 import { PageShell } from '../components/PageShell'
+import { appHref } from '../lib/paths'
 
 export function HoldsPage() {
   return (
@@ -13,7 +14,7 @@ export function HoldsPage() {
           {holds.map((hold) => (
             <a
               key={hold.code}
-              href={`/holds/${hold.code}`}
+              href={appHref(`/holds/${hold.code}`)}
               className="group flex flex-col gap-4 transition-opacity hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
             >
               <HoldViewer model={hold.model} className="aspect-square w-full" />

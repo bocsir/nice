@@ -1,5 +1,6 @@
 import { useCartTotal } from '../data/cart'
 import { formatPrice } from '../data/holds'
+import { appHref } from '../lib/paths'
 import { ArrowRightIcon } from './icons'
 
 type HeaderProps = {
@@ -11,13 +12,13 @@ export function Header({ showCheckout = true }: HeaderProps) {
 
   return (
     <header className="flex items-center justify-between gap-4 pb-5">
-      <a href="/" className="text-xl font-bold tracking-tight sm:text-2xl">
+      <a href={appHref('/')} className="text-xl font-bold tracking-tight sm:text-2xl">
         NICEHOLDS.COM
       </a>
 
       {showCheckout && (
         <a
-          href="/checkout"
+          href={appHref('/checkout')}
           aria-label="checkout"
           className="group relative inline-flex items-center gap-2"
         >

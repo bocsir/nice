@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { HoldDetail } from './components/HoldDetail'
 import { findHold } from './data/holds'
+import { appRoutePath } from './lib/paths'
 import { CheckoutPage } from './pages/CheckoutPage'
 import { HoldsPage } from './pages/HoldsPage'
 
@@ -11,7 +12,7 @@ function holdFromPath(pathname: string) {
 }
 
 export default function App() {
-  const pathname = window.location.pathname
+  const pathname = appRoutePath()
   const hold = holdFromPath(pathname)
   const isCheckout = /^\/checkout\/?$/.test(pathname)
 
