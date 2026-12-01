@@ -36,7 +36,9 @@ pnpm dev
 ## Deploying to GitHub Pages
 
 1. Push the `main` branch to a GitHub repository.
-2. In the repository, go to **Settings → Pages** and set **Source** to **GitHub Actions**. The first workflow run can also enable Pages automatically.
-3. Every push to `main` builds the app and deploys it.
+2. In the repository, go to **Settings → Pages** and set **Source** to **GitHub Actions**.
+3. Re-run the **Deploy to GitHub Pages** workflow (or push another commit).
+
+GitHub's default Actions token cannot enable Pages for a repository, so step 2 must be done once manually. After that, every push to `main` builds and deploys automatically.
 
 The Vite base path is detected from the repository name during a GitHub Actions build. For a custom domain, set `BASE_PATH=/` when building. Client-side routes are supported on Pages by generating a `404.html` fallback that loads the app.
