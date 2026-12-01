@@ -1,7 +1,12 @@
 import { useSyncExternalStore } from 'react'
-import { holds } from './holds'
+import { findHold, type CatalogHold } from './holds'
 
 export type CartItems = Record<string, number>
+
+export type CartLine = {
+  hold: CatalogHold
+  quantity: number
+}
 
 const storageKey = 'niceholds.cart'
 const listeners = new Set<() => void>()
@@ -38,10 +43,30 @@ function saveCart() {
   emitChange()
 }
 
+function updateCart(update: (current: CartItems) => CartItems) {
+  cart = update(cart)
+  saveCart()
+}
+
+export function cartLines(items: CartItems): CartLine[] {
+  return Object.entries(items).flatMap(([code, quantity]) => {
+    const hold = findHold(code)
+    return hold ? [{ hold, quantity }] : []
+  })
+}
+
+export function summarizeCart(lines: CartLine[]) {
+  const summary = { itemCount: 0, total: 0 }
+  for (const { hold, quantity } of lines) {
+    summary.itemCount += quantity
+    summary.total += hold.price * quantity
+  }
+  return summary
+}
+
 export function addCartItem(code: string, quantity: number) {
   if (quantity <= 0) return
-  cart = { ...cart, [code]: (cart[code] ?? 0) + quantity }
-  saveCart()
+  updateCart((current) => ({ ...current, [code]: (current[code] ?? 0) + quantity }))
 }
 
 export function setCartItemQuantity(code: string, quantity: number) {
@@ -49,23 +74,16 @@ export function setCartItemQuantity(code: string, quantity: number) {
     removeCartItem(code)
     return
   }
-  cart = { ...cart, [code]: quantity }
-  saveCart()
+  updateCart((current) => ({ ...current, [code]: quantity }))
 }
 
 export function removeCartItem(code: string) {
   if (!(code in cart)) return
-  const next = { ...cart }
-  delete next[code]
-  cart = next
-  saveCart()
-}
-
-export function getCartTotal() {
-  return Object.entries(cart).reduce((total, [code, quantity]) => {
-    const hold = holds.find((candidate) => candidate.code === code)
-    return total + (hold ? hold.price * quantity : 0)
-  }, 0)
+  updateCart((current) => {
+    const next = { ...current }
+    delete next[code]
+    return next
+  })
 }
 
 function subscribe(listener: () => void) {
@@ -81,8 +99,4 @@ export function useCart() {
     () => cart,
     () => cart,
   )
-}
-
-export function useCartTotal() {
-  return useSyncExternalStore(subscribe, getCartTotal, getCartTotal)
 }

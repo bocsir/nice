@@ -26,6 +26,14 @@ type Dimensions = {
   depth: number
 }
 
+function toggleButtonClass(active: boolean) {
+  return `border px-2.5 py-1 font-mono text-[10px] tracking-[0.2em] whitespace-nowrap uppercase transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${
+    active
+      ? 'border-white bg-white text-neutral-950'
+      : 'border-line/60 bg-canvas/80 text-neutral-300 hover:text-white'
+  }`
+}
+
 type HoldViewerProps = {
   model: string
   className?: string
@@ -235,11 +243,7 @@ export function HoldViewer({
           onClick={() => setFullPage((current) => !current)}
           aria-pressed={fullPage}
           aria-label={fullPage ? 'Exit full page' : 'View full page'}
-          className={`absolute top-3 left-3 z-10 border px-2.5 py-1 font-mono text-[10px] tracking-[0.2em] whitespace-nowrap uppercase transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${
-            fullPage
-              ? 'border-white bg-white text-neutral-950'
-              : 'border-line/60 bg-canvas/80 text-neutral-300 hover:text-white'
-          }`}
+          className={`absolute top-3 left-3 z-10 ${toggleButtonClass(fullPage)}`}
         >
           {fullPage ? 'exit full page' : 'full page'}
         </button>
@@ -250,11 +254,7 @@ export function HoldViewer({
           onClick={() => setManualRotation((current) => !current)}
           aria-pressed={manualRotation}
           aria-label="Toggle manual rotation"
-          className={`absolute top-3 right-3 z-10 border px-2.5 py-1 font-mono text-[10px] tracking-[0.2em] whitespace-nowrap uppercase transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${
-            manualRotation
-              ? 'border-white bg-white text-neutral-950'
-              : 'border-line/60 bg-canvas/80 text-neutral-300 hover:text-white'
-          }`}
+          className={`absolute top-3 right-3 z-10 ${toggleButtonClass(manualRotation)}`}
         >
           {manualRotation ? 'drag to rotate' : 'manual rotate'}
         </button>

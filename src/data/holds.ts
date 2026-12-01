@@ -25,8 +25,10 @@ export const holds: CatalogHold[] = entries.map((hold) => {
   return { ...hold, code }
 })
 
+const holdsByCode = new Map(holds.map((hold) => [hold.code, hold]))
+
 export function findHold(code: string) {
-  return holds.find((hold) => hold.code === code)
+  return holdsByCode.get(code)
 }
 
 const priceFormatter = new Intl.NumberFormat('en-US', {

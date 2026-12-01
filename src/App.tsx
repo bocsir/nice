@@ -16,13 +16,11 @@ export default function App() {
   const hold = holdFromPath(pathname)
   const isCheckout = /^\/checkout\/?$/.test(pathname)
 
+  const title = isCheckout ? 'Checkout' : hold?.name
+
   useEffect(() => {
-    document.title = isCheckout
-      ? 'NICEHOLDS — Checkout'
-      : hold
-        ? `NICEHOLDS — ${hold.name}`
-        : 'NICEHOLDS'
-  }, [hold, isCheckout])
+    document.title = title ? `NICEHOLDS — ${title}` : 'NICEHOLDS'
+  }, [title])
 
   if (isCheckout) return <CheckoutPage />
   return hold ? <HoldDetail hold={hold} /> : <HoldsPage />

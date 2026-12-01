@@ -1,5 +1,4 @@
 import { formatPrice, holds } from '../data/holds'
-import { Header } from '../components/Header'
 import { HoldViewer } from '../components/HoldViewer'
 import { PageShell } from '../components/PageShell'
 import { appHref } from '../lib/paths'
@@ -7,8 +6,6 @@ import { appHref } from '../lib/paths'
 export function HoldsPage() {
   return (
     <PageShell>
-      <Header />
-
       <section className="flex flex-1 flex-col border border-line bg-canvas p-5 sm:p-10">
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {holds.map((hold) => (
