@@ -33,7 +33,7 @@ type Dimensions = {
 const holdColors = [
   { name: "White", value: "#f4f4f4" },
   { name: "Grey", value: "#8c8c8c" },
-  { name: "Black", value: "#242424" },
+  { name: "Black", value: "#4d4d4d" },
   { name: "Red", value: "#cf3f3f" },
 ] as const;
 
@@ -44,6 +44,18 @@ function applyColor(materials: THREE.Material[], color: string) {
   }
 }
 
+const LIGHT_CANVAS_LUMINANCE_THRESHOLD = 0.12;
+
+function isDarkColor(hex: string) {
+  const value = Number.parseInt(hex.slice(1), 16);
+  const [r, g, b] = [16, 8, 0].map((shift) => {
+    const channel = ((value >> shift) & 0xff) / 255;
+    return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+  });
+
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b < LIGHT_CANVAS_LUMINANCE_THRESHOLD;
+}
+
 function cloneMaterials(object: THREE.Object3D) {
   const materials: THREE.Material[] = [];
 
@@ -52,8 +64,17 @@ function cloneMaterials(object: THREE.Object3D) {
     const cloned = Array.isArray(child.material)
       ? child.material.map((material) => material.clone())
       : child.material.clone();
+    const clonedMaterials = Array.isArray(cloned) ? cloned : [cloned];
+
+    for (const material of clonedMaterials) {
+      if (material instanceof THREE.MeshStandardMaterial) {
+        material.metalness = 0.15;
+        material.roughness = 0.6;
+      }
+    }
+
     child.material = cloned;
-    materials.push(...(Array.isArray(cloned) ? cloned : [cloned]));
+    materials.push(...clonedMaterials);
   });
 
   return materials;
@@ -239,10 +260,15 @@ export function HoldViewer({
     renderer.domElement.style.height = "100%";
     container.appendChild(renderer.domElement);
 
-    const light = new THREE.DirectionalLight(0xffffff, 1);
-    light.position.set(5, 5, 5);
-    scene.add(light);
-    scene.add(new THREE.AmbientLight(0xffffff, 0.65));
+    const keyLight = new THREE.DirectionalLight(0xffffff, 1.8);
+    keyLight.position.set(5, 6, 8);
+    scene.add(keyLight);
+
+    const fillLight = new THREE.DirectionalLight(0xffffff, 0.6);
+    fillLight.position.set(-6, 2, -6);
+    scene.add(fillLight);
+
+    scene.add(new THREE.AmbientLight(0xffffff, 0.35));
 
     const pivot = new THREE.Group();
     pivot.rotation.x = START_ROTATION_X;
@@ -367,16 +393,27 @@ export function HoldViewer({
   }, [model]);
 
   const showControls = showFullPageControl || showRotationControl || showColorPicker;
+  const lightCanvas = isDarkColor(color);
 
   return (
     <div
       className={
-        fullPage ? "fixed inset-0 z-50 flex flex-col bg-canvas p-5" : "flex flex-col gap-3"
+        fullPage
+          ? `fixed inset-0 z-50 flex flex-col p-5 ${
+              lightCanvas ? "bg-neutral-200" : "bg-canvas"
+            }`
+          : "flex flex-col gap-3"
       }
     >
       <div
         className={`relative grid min-h-0 place-items-center overflow-hidden [container-type:size] ${
-          fullPage ? "flex-1" : `border border-line/40 bg-neutral-900/20 ${className}`
+          fullPage
+            ? "flex-1"
+            : `border ${
+                lightCanvas
+                  ? "border-line/60 bg-neutral-200"
+                  : "border-line/40 bg-neutral-900/20"
+              } ${className}`
         } ${
           showRotationControl && manualRotation
             ? "touch-none cursor-grab active:cursor-grabbing"
@@ -385,14 +422,22 @@ export function HoldViewer({
       >
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.03)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.03)_1px,transparent_1px)]"
+          className={`pointer-events-none absolute inset-0 ${
+            lightCanvas
+              ? "bg-[linear-gradient(to_right,rgba(0,0,0,0.06)_1px,transparent_1px),linear-gradient(to_bottom,rgba(0,0,0,0.06)_1px,transparent_1px)]"
+              : "bg-[linear-gradient(to_right,rgba(255,255,255,0.03)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.03)_1px,transparent_1px)]"
+          }`}
           style={{
             backgroundSize: gridPercent ? `${gridPercent}cqh ${gridPercent}cqh` : "40px 40px",
           }}
         />
         <div ref={containerRef} className="absolute inset-0" />
         {showMeasurements && dimensions && (
-          <div className="pointer-events-none absolute bottom-3 left-3 z-10 flex flex-col gap-1 font-mono text-[10px] tracking-[0.18em] whitespace-nowrap text-neutral-500 uppercase">
+          <div
+            className={`pointer-events-none absolute bottom-3 left-3 z-10 flex flex-col gap-1 font-mono text-[10px] tracking-[0.18em] whitespace-nowrap uppercase ${
+              lightCanvas ? "text-neutral-600" : "text-neutral-500"
+            }`}
+          >
             <span>
               ~{dimensions.width} × {dimensions.height} × {dimensions.depth} mm
             </span>
@@ -400,7 +445,11 @@ export function HoldViewer({
           </div>
         )}
         {status !== "ready" && (
-          <p className="relative font-mono text-[10px] tracking-[0.3em] uppercase text-neutral-500">
+          <p
+            className={`relative font-mono text-[10px] tracking-[0.3em] uppercase ${
+              lightCanvas ? "text-neutral-600" : "text-neutral-500"
+            }`}
+          >
             {status === "error" ? "model unavailable" : "loading"}
           </p>
         )}
