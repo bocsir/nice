@@ -20,7 +20,13 @@ pnpm dev
 
 ## Structure
 
-- `src/App.tsx` — page layout and purchase controls
-- `src/data/product.ts` — product copy and specifications
-- `src/components/ViewerPlaceholder.tsx` — placeholder for the three.js canvas
+- `src/App.tsx` — routes between the hold list and hold detail pages
+- `src/pages/HoldsPage.tsx` — catalogue grid
+- `src/pages/CheckoutPage.tsx` — cart review and checkout UI
+- `src/components/HoldDetail.tsx` — reusable hold detail and purchase controls
+- `src/components/HoldViewer.tsx` — React wrapper around the three.js GLB viewer
+- `src/data/holds.yaml` — hold catalogue data
+- `src/data/holds.ts` — YAML loader, hold codes, and price formatting
+- `src/data/cart.ts` — localStorage-backed cart and total calculations
+- `public/models/` — GLB models referenced by the catalogue
 - `src/components/icons.tsx` — inline SVG icons

@@ -1,0 +1,31 @@
+# Placeholder catalogue. `model` names a file in public/models/.
+# Display codes (`type-number`) are generated per type, starting at 0.
+- type: crimp
+  name: Crimp Guy
+  price: 48
+  description: A narrow positive crimp with a rounded lip. Best on vertical edges and shallow overhangs.
+  model: crimp_guy.glb
+
+- type: crimp
+  name: Wave Crimp
+  price: 52
+  description: A wavy crimp that spreads load across the fingertips. Suited to steep, sustained tension.
+  model: wave_crimp.glb
+
+- type: pinch
+  name: Cloud Pinch
+  price: 56
+  description: A broad pinch with a soft, clouded texture. Comfortable for long sessions on rounded volumes.
+  model: cloud_pinch.glb
+
+- type: crimp
+  name: Z Cashew
+  price: 58
+  description: A cashew-shaped crimp with a deep, rounded grip. The asymmetric profile sits comfortably in the hand.
+  model: zcashew.glb
+
+- type: pocket
+  name: Pocket Crimp
+  price: 60
+  description: A deep pocket with a forgiving entrance. Works well for three- and four-finger drags.
+  model: crimp_guy.glb
