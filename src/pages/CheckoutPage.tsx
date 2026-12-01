@@ -28,7 +28,7 @@ export function CheckoutPage() {
           </div>
         ) : (
           <div className={curvedPanel}>
-            <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-12">
+            <div className="grid gap-8 px-6 pt-6 sm:px-8 sm:pt-8 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-12">
               <ul className="divide-y divide-line/40">
                 {lines.map(({ hold, quantity }) => (
                   <li

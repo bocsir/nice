@@ -32,13 +32,14 @@ export function HoldDetail({ hold }: HoldDetailProps) {
         <PageTitleBar title={hold.code} />
 
         <div className={`${curvedPanel} justify-center`}>
-          <div className="grid gap-10 lg:grid-cols-[minmax(0,400px)_minmax(0,1fr)] lg:items-center lg:gap-20">
+          <div className="grid gap-10 lg:grid-cols-[minmax(0,480px)_minmax(0,1fr)] lg:items-center lg:gap-20">
             <HoldViewer
               model={hold.model}
               className="aspect-square w-full"
               showRotationControl
               showMeasurements
               showFullPageControl
+              showColorPicker
             />
 
             <div className="flex flex-col gap-8 lg:gap-12">

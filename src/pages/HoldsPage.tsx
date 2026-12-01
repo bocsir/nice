@@ -1,14 +1,44 @@
-import { formatPrice, holds } from '../data/holds'
+import { useState } from 'react'
+import { formatPrice, holds, holdTypes, type HoldType } from '../data/holds'
 import { HoldViewer } from '../components/HoldViewer'
 import { PageShell } from '../components/PageShell'
 import { appHref } from '../lib/paths'
 
+type HoldFilter = HoldType | 'all'
+
+const filters: readonly HoldFilter[] = ['all', ...holdTypes]
+
 export function HoldsPage() {
+  const [filter, setFilter] = useState<HoldFilter>('all')
+  const visibleHolds = filter === 'all' ? holds : holds.filter((hold) => hold.type === filter)
+
   return (
     <PageShell>
-      <section className="flex flex-1 flex-col border border-line bg-canvas p-5 sm:p-10">
+      <section className="flex flex-1 flex-col bg-canvas">
+        <div
+          role="group"
+          aria-label="Filter holds by type"
+          className="mb-6 flex flex-wrap gap-2"
+        >
+          {filters.map((type) => (
+            <button
+              key={type}
+              type="button"
+              onClick={() => setFilter(type)}
+              aria-pressed={filter === type}
+              className={`border px-3 py-1.5 font-mono text-[10px] tracking-[0.2em] uppercase transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${
+                filter === type
+                  ? 'border-white bg-white text-neutral-950'
+                  : 'border-line/60 text-neutral-400 hover:text-white'
+              }`}
+            >
+              {type}
+            </button>
+          ))}
+        </div>
+
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {holds.map((hold) => (
+          {visibleHolds.map((hold) => (
             <a
               key={hold.code}
               href={appHref(`/holds/${hold.code}`)}

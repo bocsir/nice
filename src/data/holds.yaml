@@ -29,3 +29,63 @@
   price: 60
   description: A deep pocket with a forgiving entrance. Works well for three- and four-finger drags.
   model: crimp_guy.glb
+
+- type: crimp
+  name: Micro Crimp
+  price: 44
+  description: A compact crimp with a tight, positive edge. Good for small hands and technical face climbing.
+  model: wave_crimp.glb
+
+- type: crimp
+  name: Edge Crimp
+  price: 46
+  description: A straight-edged crimp with minimal texture. Rewards precise finger placement on vertical walls.
+  model: crimp_guy.glb
+
+- type: crimp
+  name: Slope Crimp
+  price: 50
+  description: A gently sloping crimp that keeps the wrist neutral. A friendly option for long training sessions.
+  model: wave_crimp.glb
+
+- type: crimp
+  name: Split Crimp
+  price: 54
+  description: A two-lobed crimp with a narrow center groove. Lets you choose between a full and half-finger grip.
+  model: zcashew.glb
+
+- type: pinch
+  name: Flat Pinch
+  price: 48
+  description: A wide, flat pinch with parallel sides. Works well for open-handed strength work.
+  model: cloud_pinch.glb
+
+- type: pinch
+  name: Round Pinch
+  price: 54
+  description: A rounded pinch with a subtle taper. Comfortable for repeated lifts and transitions.
+  model: cloud_pinch.glb
+
+- type: pinch
+  name: Pinch Block
+  price: 60
+  description: A chunky pinch with a blocky profile. Great for thumb-heavy moves and compression problems.
+  model: zcashew.glb
+
+- type: pocket
+  name: Deep Pocket
+  price: 58
+  description: A deep two-finger pocket with a smooth interior. Ideal for controlled, static pulls.
+  model: crimp_guy.glb
+
+- type: pocket
+  name: Shallow Pocket
+  price: 62
+  description: A shallow pocket that encourages an open hand. Suited to warm-ups and endurance circuits.
+  model: crimp_guy.glb
+
+- type: pocket
+  name: Monos Pocket
+  price: 66
+  description: A narrow single-finger pocket with a rounded lip. Best reserved for light training loads.
+  model: crimp_guy.glb

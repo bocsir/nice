@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import * as THREE from 'three'
 import { GLTFLoader, type GLTF } from 'three/addons/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
+import { CollapseIcon, ExpandIcon, Rotate3DIcon, SwatchIcon } from './icons'
 
 const loader = new GLTFLoader()
 loader.setMeshoptDecoder(MeshoptDecoder)
@@ -26,12 +27,128 @@ type Dimensions = {
   depth: number
 }
 
-function toggleButtonClass(active: boolean) {
-  return `border px-2.5 py-1 font-mono text-[10px] tracking-[0.2em] whitespace-nowrap uppercase transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${
-    active
-      ? 'border-white bg-white text-neutral-950'
-      : 'border-line/60 bg-canvas/80 text-neutral-300 hover:text-white'
-  }`
+const holdColors = [
+  { name: 'White', value: '#f4f4f4' },
+  { name: 'Grey', value: '#8c8c8c' },
+  { name: 'Black', value: '#242424' },
+  { name: 'Red', value: '#cf3f3f' },
+] as const
+
+function applyColor(materials: THREE.Material[], color: string) {
+  for (const material of materials) {
+    const tinted = material as THREE.Material & { color?: THREE.Color }
+    tinted.color?.set(color)
+  }
+}
+
+function cloneMaterials(object: THREE.Object3D) {
+  const materials: THREE.Material[] = []
+
+  object.traverse((child) => {
+    if (!(child instanceof THREE.Mesh)) return
+    const cloned = Array.isArray(child.material)
+      ? child.material.map((material) => material.clone())
+      : child.material.clone()
+    child.material = cloned
+    materials.push(...(Array.isArray(cloned) ? cloned : [cloned]))
+  })
+
+  return materials
+}
+
+type ViewerIconButtonProps = {
+  label: string
+  active?: boolean
+  onClick: () => void
+  children: ReactNode
+}
+
+function ViewerIconButton({ label, active = false, onClick, children }: ViewerIconButtonProps) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={label}
+      aria-pressed={active}
+      className={`group relative grid size-9 place-items-center border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${
+        active
+          ? 'border-white bg-white text-neutral-950'
+          : 'border-line/60 bg-canvas/80 text-neutral-300 hover:text-white'
+      }`}
+    >
+      {children}
+      <span
+        role="tooltip"
+        className="pointer-events-none absolute bottom-full left-1/2 z-20 mb-2 -translate-x-1/2 border border-line bg-canvas px-2 py-1 font-mono text-[10px] tracking-[0.2em] whitespace-nowrap text-neutral-300 uppercase opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
+      >
+        {label}
+      </span>
+    </button>
+  )
+}
+
+type ColorPickerProps = {
+  color: string
+  onSelect: (color: string) => void
+}
+
+function ColorPicker({ color, onSelect }: ColorPickerProps) {
+  const [open, setOpen] = useState(false)
+  const rootRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (!open) return
+
+    const handlePointerDown = (event: PointerEvent) => {
+      if (!rootRef.current?.contains(event.target as Node)) setOpen(false)
+    }
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setOpen(false)
+    }
+
+    document.addEventListener('pointerdown', handlePointerDown)
+    window.addEventListener('keydown', handleKeyDown)
+
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown)
+      window.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [open])
+
+  return (
+    <div ref={rootRef} className="relative">
+      <ViewerIconButton
+        label="model color"
+        active={open}
+        onClick={() => setOpen((current) => !current)}
+      >
+        <SwatchIcon className="size-4" color={color} />
+      </ViewerIconButton>
+
+      {open && (
+        <div className="absolute bottom-full left-1/2 z-30 mb-2 flex -translate-x-1/2 gap-2 border border-line bg-canvas p-2 shadow-lg">
+          {holdColors.map((option) => (
+            <button
+              key={option.value}
+              type="button"
+              onClick={() => {
+                onSelect(option.value)
+                setOpen(false)
+              }}
+              aria-label={`Set color to ${option.name}`}
+              aria-pressed={color === option.value}
+              className={`size-6 border transition-transform hover:scale-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${
+                color === option.value
+                  ? 'border-white outline-2 outline-white outline-offset-2'
+                  : 'border-line'
+              }`}
+              style={{ backgroundColor: option.value }}
+            />
+          ))}
+        </div>
+      )}
+    </div>
+  )
 }
 
 type HoldViewerProps = {
@@ -40,6 +157,7 @@ type HoldViewerProps = {
   showRotationControl?: boolean
   showMeasurements?: boolean
   showFullPageControl?: boolean
+  showColorPicker?: boolean
 }
 
 export function HoldViewer({
@@ -48,6 +166,7 @@ export function HoldViewer({
   showRotationControl = false,
   showMeasurements = false,
   showFullPageControl = false,
+  showColorPicker = false,
 }: HoldViewerProps) {
   const containerRef = useRef<HTMLDivElement>(null)
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading')
@@ -55,11 +174,19 @@ export function HoldViewer({
   const [gridPercent, setGridPercent] = useState<number | null>(null)
   const [manualRotation, setManualRotation] = useState(false)
   const [fullPage, setFullPage] = useState(false)
+  const [color, setColor] = useState<string>(holdColors[0].value)
   const manualRotationRef = useRef(manualRotation)
+  const colorRef = useRef(color)
+  const materialsRef = useRef<THREE.Material[]>([])
 
   useEffect(() => {
     manualRotationRef.current = manualRotation
   }, [manualRotation])
+
+  useEffect(() => {
+    colorRef.current = color
+    applyColor(materialsRef.current, color)
+  }, [color])
 
   useEffect(() => {
     if (!fullPage) return
@@ -162,6 +289,8 @@ export function HoldViewer({
         if (cancelled) return
 
         const object = gltf.scene.clone(true)
+        materialsRef.current = cloneMaterials(object)
+        applyColor(materialsRef.current, colorRef.current)
         object.scale.setScalar(0.5)
         object.updateMatrixWorld(true)
 
@@ -215,62 +344,77 @@ export function HoldViewer({
       renderer.domElement.removeEventListener('pointermove', handlePointerMove)
       renderer.domElement.removeEventListener('pointerup', handlePointerUp)
       renderer.domElement.removeEventListener('pointercancel', handlePointerUp)
+      for (const material of materialsRef.current) material.dispose()
+      materialsRef.current = []
       renderer.dispose()
       renderer.domElement.remove()
     }
   }, [model])
 
+  const showControls = showFullPageControl || showRotationControl || showColorPicker
+
   return (
     <div
-      className={`grid place-items-center overflow-hidden [container-type:size] ${
-        fullPage ? 'fixed inset-0 z-50 bg-canvas' : 'relative border border-line/40 bg-neutral-900/20'
-      } ${
-        showRotationControl && manualRotation ? 'touch-none cursor-grab active:cursor-grabbing' : ''
-      } ${className}`}
-      style={fullPage ? { aspectRatio: 'auto' } : undefined}
+      className={
+        fullPage ? 'fixed inset-0 z-50 flex flex-col bg-canvas p-5' : 'flex flex-col gap-3'
+      }
     >
       <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.03)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.03)_1px,transparent_1px)]"
-        style={{
-          backgroundSize: gridPercent ? `${gridPercent}cqh ${gridPercent}cqh` : '40px 40px',
-        }}
-      />
-      <div ref={containerRef} className="absolute inset-0" />
-      {showFullPageControl && (
-        <button
-          type="button"
-          onClick={() => setFullPage((current) => !current)}
-          aria-pressed={fullPage}
-          aria-label={fullPage ? 'Exit full page' : 'View full page'}
-          className={`absolute top-3 left-3 z-10 ${toggleButtonClass(fullPage)}`}
+        className={`relative grid min-h-0 place-items-center overflow-hidden [container-type:size] ${
+          fullPage ? 'flex-1' : `border border-line/40 bg-neutral-900/20 ${className}`
+        } ${
+          showRotationControl && manualRotation ? 'touch-none cursor-grab active:cursor-grabbing' : ''
+        }`}
+      >
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.03)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.03)_1px,transparent_1px)]"
+          style={{
+            backgroundSize: gridPercent ? `${gridPercent}cqh ${gridPercent}cqh` : '40px 40px',
+          }}
+        />
+        <div ref={containerRef} className="absolute inset-0" />
+        {showMeasurements && dimensions && (
+          <div className="pointer-events-none absolute bottom-3 left-3 z-10 flex flex-col gap-1 font-mono text-[10px] tracking-[0.18em] whitespace-nowrap text-neutral-500 uppercase">
+            <span>
+              ~{dimensions.width} × {dimensions.height} × {dimensions.depth} mm
+            </span>
+            <span>each cell = 10 mm</span>
+          </div>
+        )}
+        {status !== 'ready' && (
+          <p className="relative font-mono text-[10px] tracking-[0.3em] uppercase text-neutral-500">
+            {status === 'error' ? 'model unavailable' : 'loading'}
+          </p>
+        )}
+      </div>
+
+      {showControls && (
+        <div
+          className={`flex flex-wrap items-center gap-2 ${
+            fullPage ? 'justify-center border-t border-line/60 pt-4' : ''
+          }`}
         >
-          {fullPage ? 'exit full page' : 'full page'}
-        </button>
-      )}
-      {showRotationControl && (
-        <button
-          type="button"
-          onClick={() => setManualRotation((current) => !current)}
-          aria-pressed={manualRotation}
-          aria-label="Toggle manual rotation"
-          className={`absolute top-3 right-3 z-10 ${toggleButtonClass(manualRotation)}`}
-        >
-          {manualRotation ? 'drag to rotate' : 'manual rotate'}
-        </button>
-      )}
-      {showMeasurements && dimensions && (
-        <div className="pointer-events-none absolute bottom-3 left-3 z-10 flex flex-col gap-1 font-mono text-[10px] tracking-[0.18em] whitespace-nowrap text-neutral-500 uppercase">
-          <span>
-            ~{dimensions.width} × {dimensions.height} × {dimensions.depth} mm
-          </span>
-          <span>each cell = 10 mm</span>
+          {showRotationControl && (
+            <ViewerIconButton
+              label={manualRotation ? 'auto rotate' : 'manual rotate'}
+              active={manualRotation}
+              onClick={() => setManualRotation((current) => !current)}
+            >
+              <Rotate3DIcon className="size-4" />
+            </ViewerIconButton>
+          )}
+          {showColorPicker && <ColorPicker color={color} onSelect={setColor} />}
+          {showFullPageControl && (
+            <ViewerIconButton
+              label={fullPage ? 'exit full page' : 'full page'}
+              active={fullPage}
+              onClick={() => setFullPage((current) => !current)}
+            >
+              {fullPage ? <CollapseIcon className="size-4" /> : <ExpandIcon className="size-4" />}
+            </ViewerIconButton>
+          )}
         </div>
-      )}
-      {status !== 'ready' && (
-        <p className="relative font-mono text-[10px] tracking-[0.3em] uppercase text-neutral-500">
-          {status === 'error' ? 'model unavailable' : 'loading'}
-        </p>
       )}
     </div>
   )
